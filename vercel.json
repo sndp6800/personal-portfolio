@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/:path*",
+      "destination": "https://sandeep-pandey-portfolio.sandeeppandey6800.chatgpt.site/",
+      "permanent": false
+    }
+  ]
+}
