@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam materials planner</title>
+<style>body{font:1rem/1.5 system-ui;color:#20353a;max-width:54rem;margin:5vh auto;padding:1rem}header{border-top:5px solid #177364}select,table{font:inherit}select{padding:.4rem}table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{padding:.65rem;text-align:right;border-bottom:1px solid #ccc}th:first-child,td:first-child{text-align:left}output{display:block;font-weight:650;margin:1rem 0}caption{text-align:left;font-weight:bold}</style>
+<header><h1>Exam materials planner</h1><p>Interactive portfolio demo using fictional registrations. Each subject entry needs one question paper. Books and answer sheets follow the selections for that entry.</p></header>
+<label>School <select id="school"><option value="">All schools</option></select></label>
+<label>Class <select id="grade"><option value="">All classes</option></select></label>
+<output id="summary" aria-live="polite"></output>
+<table><caption>Print and packing quantities by subject</caption><thead><tr><th>Subject</th><th>Papers</th><th>Books</th><th>Answer sheets</th></tr></thead><tbody id="detail"></tbody></table>
+<script>
+const entries = [
+  {school:'Demo North',grade:'3',student:'N01',subject:'Maths',book:1,sheet:1},
+  {school:'Demo North',grade:'3',student:'N01',subject:'Drawing',book:0,sheet:0},
+  {school:'Demo North',grade:'5',student:'N02',subject:'Science',book:1,sheet:1},
+  {school:'Demo South',grade:'3',student:'S01',subject:'Science',book:0,sheet:1},
+  {school:'Demo South',grade:'3',student:'S01',subject:'Maths',book:1,sheet:1},
+  {school:'Demo South',grade:'5',student:'S02',subject:'Drawing',book:0,sheet:0}
+];
+const school = document.querySelector('#school');
+const grade = document.querySelector('#grade');
+for (const [control,key] of [[school,'school'],[grade,'grade']]) {
+  for (const value of new Set(entries.map(entry=>entry[key]))) control.add(new Option(value,value));
+  control.addEventListener('change',render);
+}
+function render(){
+  const rows=entries.filter(row=>(!school.value||row.school===school.value)&&(!grade.value||row.grade===grade.value));
+  const students=new Set(rows.map(row=>row.student)).size;
+  document.querySelector('#summary').textContent=students+' registrations · '+rows.length+' papers · '+(rows.length-students)+' additional papers beyond headcount';
+  const detail=document.querySelector('#detail');
+  detail.replaceChildren();
+  for(const subject of [...new Set(rows.map(row=>row.subject))].sort()){
+    const group=rows.filter(row=>row.subject===subject);
+    const tr=detail.insertRow();
+    for(const value of [subject,group.length,group.reduce((n,r)=>n+r.book,0),group.reduce((n,r)=>n+r.sheet,0)]) tr.insertCell().textContent=value;
+  }
+}
+render();
+</script></html>
